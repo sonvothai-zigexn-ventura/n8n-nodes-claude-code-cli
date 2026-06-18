@@ -9,7 +9,7 @@
 		"ignoreUnknown": false,
 		"includes": [
 			"**/*.{js,jsx,mjs,cjs,ts,tsx,json}",
-			"!{dist,coverage,scripts}"
+			"!{dist,coverage,scripts,docker}"
 		]
 	},
 	"formatter": {
