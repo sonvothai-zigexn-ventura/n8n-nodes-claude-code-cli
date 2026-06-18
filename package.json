@@ -34,7 +34,7 @@
 		"test:coverage": "vitest run --coverage",
 		"test:integration": "vitest run tests/integration",
 		"test:all": "vitest run",
-		"prepare": "node -e \"const fs=require('fs'),src='scripts/hooks/pre-commit',dst='.git/hooks/pre-commit';if(fs.existsSync('.git')){fs.copyFileSync(src,dst);fs.chmodSync(dst,'755');console.log('pre-commit hook installed')}\"",
+		"prepare": "node scripts/install-hooks.js",
 		"prepublishOnly": "npm run build"
 	},
 	"files": [

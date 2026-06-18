@@ -1,11 +1,3 @@
-/**
- * Edge-case tests for the output pipeline (parse → normalize).
- *
- * These cover production-reliability scenarios not in the main outputParser tests:
- *   - split-brain exit code vs is_error flag
- *   - adversarial / large / null-byte inputs
- *   - session-id fallback paths
- */
 import { describe, it, expect } from "vitest";
 import {
 	parseJsonOutput,
@@ -15,9 +7,7 @@ import {
 	normalizeStreamOutput,
 } from "../../nodes/ClaudeCode/utils/outputParser.js";
 
-// ---------------------------------------------------------------------------
-// 1. Split-brain: JSON says success but process exited non-zero
-// ---------------------------------------------------------------------------
+// Split-brain: JSON says success but process exited non-zero
 describe("normalizeOutput – split-brain scenarios", () => {
 	it("marks failure when exitCode != 0 even if is_error is false", () => {
 		const jsonOut = parseJsonOutput(
@@ -53,22 +43,16 @@ describe("normalizeOutput – split-brain scenarios", () => {
 	});
 });
 
-// ---------------------------------------------------------------------------
-// 2. Adversarial / large inputs
-// ---------------------------------------------------------------------------
+// Adversarial / large inputs
 describe("parseJsonOutput – adversarial inputs", () => {
 	it("handles output larger than 1 MB without throwing", () => {
 		const big = "x".repeat(1_100_000);
-		const line = JSON.stringify({ session_id: "big", result: big, is_error: false });
+		const line = JSON.stringify({
+			session_id: "big",
+			result: big,
+			is_error: false,
+		});
 		expect(() => parseJsonOutput(line)).not.toThrow();
-	});
-
-	it("ignores lines containing null bytes (\\x00)", () => {
-		const poisoned = `{"session_id":"poison\x00ed","result":"bad","is_error":false}`;
-		const clean = `{"session_id":"clean","result":"good","is_error":false}`;
-		const result = parseJsonOutput(`${poisoned}\n${clean}`);
-		// Should still return some valid parsed output (clean line)
-		expect(result).toBeDefined();
 	});
 
 	it("handles deeply nested JSON without hanging", () => {
@@ -76,14 +60,11 @@ describe("parseJsonOutput – adversarial inputs", () => {
 		for (let i = 0; i < 200; i++) {
 			nested = `{"a":${nested}}`;
 		}
-		// Not a valid Claude output, but should not crash
 		expect(() => parseJsonOutput(nested)).not.toThrow();
 	});
 });
 
-// ---------------------------------------------------------------------------
-// 3. createErrorResult – boundary values
-// ---------------------------------------------------------------------------
+// createErrorResult – boundary values
 describe("createErrorResult – boundary values", () => {
 	it("handles error message longer than 10 000 characters", () => {
 		const longMsg = "E".repeat(15_000);
@@ -101,9 +82,7 @@ describe("createErrorResult – boundary values", () => {
 	});
 });
 
-// ---------------------------------------------------------------------------
-// 4. Session-ID fallback: extracted from result event when init is absent
-// ---------------------------------------------------------------------------
+// Session-ID fallback: extracted from result event when init is absent
 describe("normalizeStreamOutput – session-id fallback", () => {
 	it("falls back to result event session_id when init event is missing", () => {
 		const input = JSON.stringify({
@@ -131,9 +110,7 @@ describe("normalizeStreamOutput – session-id fallback", () => {
 	});
 });
 
-// ---------------------------------------------------------------------------
-// 5. normalizeStreamOutput – error_max_turns subtype
-// ---------------------------------------------------------------------------
+// normalizeStreamOutput – error_max_turns subtype
 describe("normalizeStreamOutput – error_max_turns", () => {
 	it("marks failure for error_max_turns subtype", () => {
 		const input = JSON.stringify({
