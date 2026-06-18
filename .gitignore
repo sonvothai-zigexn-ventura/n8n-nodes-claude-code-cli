@@ -27,5 +27,8 @@ coverage/
 
 # claude-config
 docker/production/claude-config
+
+# Temp files
+pr-description.md
 .codegraph
 .codegraph.cache
