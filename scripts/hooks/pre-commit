@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Pre-commit hook: blocks commit when type-check or unit tests fail.
+# Installed by: npm run prepare
+
+set -e
+
+# Load nvm if available (git hooks don't inherit shell PATH)
+export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+[ -s "$NVM_DIR/nvm.sh" ] && source "$NVM_DIR/nvm.sh"
+
+# Fallback: common npm locations
+if ! command -v npm &>/dev/null; then
+  for p in /usr/local/bin /opt/homebrew/bin "$HOME/.local/bin"; do
+    [ -x "$p/npm" ] && export PATH="$p:$PATH" && break
+  done
+fi
+
+if ! command -v npm &>/dev/null; then
+  echo "⚠️  npm not found — skipping pre-commit checks."
+  exit 0
+fi
+
+echo "🔍 Pre-commit: running typecheck…"
+npm run typecheck
+
+echo "✅ Pre-commit: running unit tests…"
+npm run test
+
+echo "🎉 Pre-commit checks passed."
